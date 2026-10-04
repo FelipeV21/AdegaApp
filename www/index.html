@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estoque Adega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20260922">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ BARRA LATERAL ============ -->
+  <aside class="lateral">
+    <div class="lateral__marca">
+      <span class="lateral__selo">🍷</span>
+      <div>
+        <h1 class="lateral__titulo">Adega Garagem Bebidas</h1>
+        <p class="lateral__subtitulo">controle de estoque</p>
+      </div>
+    </div>
+
+    <nav class="lateral__nav">
+      <button class="nav__item" data-secao="operacao">▣ Caixa e estoque</button>
+      <button class="nav__item is-ativo" data-secao="vender">
+        <span class="nav__icone">＄</span> Vender
+      </button>
+      <button class="nav__item" data-secao="produtos">
+        <span class="nav__icone">▤</span> Produtos
+      </button>
+      <button class="nav__item" data-secao="combos">
+        <span class="nav__icone">✦</span> Combos
+      </button>
+      <button class="nav__item" data-secao="historico">
+        <span class="nav__icone">↻</span> Histórico
+      </button>
+
+      <p class="lateral__nav-titulo">Relatórios</p>
+
+      <button class="nav__item" data-secao="fechamento">
+        <span class="nav__icone">▣</span> Resumo diário
+      </button>
+      <button class="nav__item" data-secao="mais-vendidos">
+        <span class="nav__icone">★</span> Mais vendidos
+      </button>
+      <button class="nav__item" data-acao="backup">
+        <span class="nav__icone">⇩</span> Backup
+      </button>
+    </nav>
+
+    <div class="lateral__alertas">
+      <div class="lateral__alerta" id="alerta-estoque-baixo" hidden>
+        <p class="lateral__alerta-titulo">Estoque baixo</p>
+        <p class="lateral__alerta-texto" id="alerta-estoque-texto">—</p>
+      </div>
+      <div class="lateral__alerta lateral__alerta--validade" id="alerta-validade" hidden>
+        <p class="lateral__alerta-titulo">Validade</p>
+        <p class="lateral__alerta-texto" id="alerta-validade-texto">—</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ CONTEÚDO ============ -->
+  <main class="conteudo">
+
+    <!-- ---------- SEÇÃO: VENDER (PDV) ---------- -->
+    <section class="secao is-visivel" id="secao-vender">
+      <header class="secao__cabecalho">
+        <h2>Nova venda</h2>
+        <p class="secao__legenda">Procure o produto, adicione ao carrinho e finalize.</p>
+      </header>
+
+      <div class="pdv">
+        <div class="pdv__catalogo">
+          <div class="pdv__filtros">
+            <input type="text" id="leitor-codigo" class="campo-busca" autocomplete="off" placeholder="Leia ou digite o código + Enter" aria-label="Código de barras">
+            <input type="search" id="busca-produto" class="campo-busca campo-busca--pdv" placeholder="Buscar por nome ou marca…">
+            <select id="filtro-categoria-pdv"><option value="">Todas as categorias</option></select>
+          </div>
+
+          <div class="pdv__combos" id="pdv-combos-wrapper" hidden>
+            <p class="pdv__subtitulo">Combos</p>
+            <div class="grade-combos" id="grade-combos"></div>
+          </div>
+
+          <p class="pdv__subtitulo" id="pdv-produtos-subtitulo" hidden>Produtos</p>
+          <div class="grade-produtos" id="grade-produtos">
+            <!-- cards de produto via JS -->
+          </div>
+        </div>
+
+        <div class="cupom">
+          <div class="cupom__topo">
+            <p class="cupom__titulo">Comanda</p>
+            <p class="cupom__hora" id="cupom-hora">—</p>
+          </div>
+          <div class="cupom__itens" id="cupom-itens">
+            <p class="cupom__vazio">Nenhum item adicionado ainda.</p>
+          </div>
+          <div class="cupom__rodape">
+            <label class="campo campo-desconto">
+              <span>Desconto (R$)</span>
+              <input type="number" id="cupom-desconto" step="0.01" min="0" value="0" placeholder="0,00">
+            </label>
+            <div class="cupom__linha-total">
+              <span>Total</span>
+              <span id="cupom-total">R$ 0,00</span>
+            </div>
+            <label class="campo campo-pagamento">
+              <span>Forma de pagamento</span>
+              <select id="forma-pagamento">
+                <option value="Cartão">Cartão</option>
+                <option value="Dinheiro">Dinheiro</option>
+              </select>
+            </label>
+            <button class="botao botao--primario" id="btn-finalizar-venda" disabled>Finalizar venda</button>
+            <button class="botao botao--fantasma" id="btn-limpar-cupom">Limpar comanda</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SEÇÃO: PRODUTOS ---------- -->
+    <section class="secao" id="secao-produtos">
+      <header class="secao__cabecalho secao__cabecalho--com-acao">
+        <div>
+          <h2>Produtos</h2>
+          <p class="secao__legenda">Cadastre itens novos e ajuste preço ou estoque quando precisar.</p>
+        </div>
+        <button type="button" class="botao botao--fantasma" id="btn-alternar-categorias">Gerenciar categorias</button>
+      </header>
+
+      <div class="painel-form" id="painel-categorias" hidden>
+        <h3 class="painel-form__titulo">Categorias</h3>
+        <p class="secao__legenda" style="margin-bottom:16px">Bebidas, guaraná, doces, ices, litrões, tabacaria — adicione quantas quiser.</p>
+        <form id="form-categoria" class="linha-form">
+          <input type="text" id="categoria-nome" placeholder="Nome da nova categoria" required>
+          <button type="submit" class="botao botao--primario">Adicionar</button>
+        </form>
+        <ul class="lista-categorias" id="lista-categorias"></ul>
+      </div>
+
+      <div class="painel-form" id="form-produto-painel">
+        <h3 class="painel-form__titulo">Novo produto</h3>
+        <form id="form-produto" class="grade-form">
+          <input type="hidden" id="produto-id">
+          <label class="campo"><span>Código de barras da unidade</span><input type="text" id="produto-codigo" maxlength="80" autocomplete="off"></label>
+          <label class="campo"><span>Código de barras do fardo</span><input type="text" id="produto-codigo-fardo" maxlength="80" autocomplete="off"></label>
+          <label class="campo">
+            <span>Nome</span>
+            <input type="text" id="produto-nome" required placeholder="Ex: Budweiser Long Neck">
+          </label>
+          <label class="campo">
+            <span>Marca</span>
+            <input type="text" id="produto-marca" placeholder="Ex: Budweiser">
+          </label>
+          <label class="campo">
+            <span>Categoria</span>
+            <select id="produto-categoria" required></select>
+          </label>
+          <label class="campo">
+            <span>Preço de custo (R$)</span>
+            <input type="number" id="produto-custo" step="0.01" min="0" value="0">
+          </label>
+          <label class="campo">
+            <span>Preço de venda (R$)</span>
+            <input type="number" id="produto-venda" step="0.01" min="0" required value="0">
+          </label>
+          <label class="campo campo-lucro">
+            <span>Lucro por unidade</span>
+            <output id="produto-lucro-saida">R$ 0,00 (0%)</output>
+          </label>
+          <label class="campo">
+            <span>Preço promocional (opcional)</span>
+            <input type="number" id="produto-promocional" step="0.01" min="0" placeholder="Deixe em branco se não tiver promoção">
+          </label>
+
+          <div class="campo campo-fardo-grupo">
+            <span>Venda em fardo fechado (opcional)</span>
+            <div class="linha-fardo">
+              <input type="number" id="produto-unidades-fardo" min="0" placeholder="Un. por fardo (ex: 12)">
+              <input type="number" id="produto-preco-fardo" step="0.01" min="0" placeholder="Preço do fardo (R$)">
+            </div>
+          </div>
+
+          <label class="campo">
+            <span>Estoque atual (em unidades)</span>
+            <input type="number" id="produto-estoque" min="0" value="0">
+          </label>
+          <div class="campo campo-calc-estoque">
+            <span>Calculadora rápida (opcional)</span>
+            <div class="linha-fardo">
+              <input type="number" id="calc-fardos" min="0" placeholder="Qtd. de fardos">
+              <input type="number" id="calc-soltas" min="0" placeholder="+ latas/un. soltas">
+              <button type="button" class="botao botao--fantasma" id="btn-calcular-estoque">Aplicar</button>
+            </div>
+          </div>
+          <label class="campo">
+            <span>Estoque mínimo (alerta)</span>
+            <input type="number" id="produto-estoque-minimo" min="0" value="5">
+          </label>
+          <div class="campo campo-validade-grupo">
+            <span>Validade (opcional)</span>
+            <div class="linha-fardo linha-validade">
+              <select id="produto-validade-dia"></select>
+              <select id="produto-validade-mes"></select>
+              <select id="produto-validade-ano"></select>
+            </div>
+          </div>
+          <div class="grade-form__acoes">
+            <button type="submit" class="botao botao--primario" id="btn-salvar-produto">Cadastrar produto</button>
+            <button type="button" class="botao botao--fantasma" id="btn-cancelar-edicao" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="painel-lista">
+        <div class="painel-lista__filtros">
+          <input type="search" id="busca-lista-produtos" class="campo-busca" placeholder="Filtrar produtos…">
+          <select id="filtro-categoria"><option value="">Todas as categorias</option></select>
+        </div>
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Custo</th>
+              <th>Venda</th>
+              <th>Lucro</th>
+              <th>Estoque</th>
+              <th>Validade</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tabela-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- SEÇÃO: COMBOS ---------- -->
+    <section class="secao" id="secao-combos">
+      <header class="secao__cabecalho">
+        <h2>Combos</h2>
+        <p class="secao__legenda">Monte um preço fechado com produtos fixos e/ou "escolha da categoria" (o cliente decide o sabor na hora da venda).</p>
+      </header>
+
+      <div class="painel-form">
+        <h3 class="painel-form__titulo">Novo combo</h3>
+        <form id="form-combo">
+          <div class="grade-form">
+            <label class="campo">
+              <span>Nome do combo</span>
+              <input type="text" id="combo-nome" required placeholder="Ex: Combo Red Label">
+            </label>
+            <label class="campo">
+              <span>Preço do combo (R$)</span>
+              <input type="number" id="combo-preco" step="0.01" min="0" required placeholder="Ex: 130,00">
+            </label>
+          </div>
+
+          <div class="combo-itens-form" id="combo-itens-form">
+            <!-- linhas de item via JS -->
+          </div>
+
+          <div class="combo-itens-form__acoes">
+            <button type="button" class="botao botao--fantasma" id="btn-add-item-produto">+ Item de produto fixo</button>
+            <button type="button" class="botao botao--fantasma" id="btn-add-item-categoria">+ Item "escolha a categoria"</button>
+          </div>
+
+          <div class="grade-form__acoes">
+            <button type="submit" class="botao botao--primario">Salvar combo</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="painel-lista">
+        <h3 class="painel-form__titulo">Combos cadastrados</h3>
+        <div class="lista-combos" id="lista-combos"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SEÇÃO: HISTÓRICO ---------- -->
+    <section class="secao" id="secao-historico">
+      <header class="secao__cabecalho">
+        <h2>Histórico de vendas</h2>
+        <p class="secao__legenda">Toda venda finalizada aparece aqui, com os itens que saíram.</p>
+      </header>
+
+      <div class="lista-vendas" id="lista-vendas"></div>
+    </section>
+
+    <!-- ---------- SEÇÃO: FECHAMENTO DE CAIXA ---------- -->
+    <section class="secao" id="secao-fechamento">
+      <header class="secao__cabecalho">
+        <h2>Resumo diário de vendas</h2>
+        <p class="secao__legenda">Quanto entrou no dia, separado por forma de pagamento, e o lucro do período.</p>
+      </header>
+
+      <div class="linha-form campo-data-fechamento">
+        <select id="fechamento-dia"></select>
+        <select id="fechamento-mes"></select>
+        <select id="fechamento-ano"></select>
+        <button class="botao botao--fantasma" id="btn-fechamento-hoje" type="button">Hoje</button>
+      </div>
+
+      <div class="cartoes-resumo" id="fechamento-resumo"></div>
+
+      <div class="painel-lista">
+        <h3 class="painel-form__titulo">Por forma de pagamento</h3>
+        <table class="tabela">
+          <thead>
+            <tr><th>Forma de pagamento</th><th>Qtd. de vendas</th><th>Total</th></tr>
+          </thead>
+          <tbody id="fechamento-formas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- SEÇÃO: MAIS VENDIDOS ---------- -->
+    <section class="secao" id="secao-mais-vendidos">
+      <header class="secao__cabecalho">
+        <h2>Produtos mais vendidos</h2>
+        <p class="secao__legenda">Ranking de saída por período.</p>
+      </header>
+
+      <div class="linha-form">
+        <select id="mais-vendidos-periodo">
+          <option value="hoje">Hoje</option>
+          <option value="semana">Últimos 7 dias</option>
+          <option value="mes">Este mês</option>
+          <option value="tudo" selected>Desde o início</option>
+        </select>
+      </div>
+
+      <ol class="ranking" id="ranking-mais-vendidos"></ol>
+    </section>
+
+  </main>
+</div>
+
+<!-- ---------- MODAL: CALCULADORA DE TROCO (ao finalizar venda em dinheiro) ---------- -->
+<div class="modal-fundo" id="modal-troco" hidden>
+  <div class="modal-caixa">
+    <h3>Fechar venda em dinheiro</h3>
+    <p class="modal-caixa__total">Total da venda: <strong id="modal-troco-total">R$ 0,00</strong></p>
+    <label class="campo">
+      <span>Valor recebido do cliente</span>
+      <input type="number" id="input-valor-recebido" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+    </label>
+    <div class="modal-caixa__troco">
+      <span>Troco</span>
+      <span id="modal-troco-valor">R$ 0,00</span>
+    </div>
+    <p class="modal-caixa__aviso" id="modal-troco-aviso" hidden>O valor recebido é menor que o total da venda.</p>
+    <div class="modal-caixa__acoes">
+      <button class="botao botao--fantasma" id="btn-cancelar-troco">Cancelar</button>
+      <button class="botao botao--primario" id="btn-confirmar-troco">Confirmar venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- MODAL: CONFIRMAÇÃO GENÉRICA (excluir produto, categoria, cancelar venda...) ---------- -->
+<div class="modal-fundo" id="modal-confirmar" hidden>
+  <div class="modal-caixa">
+    <h3 id="modal-confirmar-titulo">Confirmar ação</h3>
+    <p class="modal-caixa__total" id="modal-confirmar-texto"></p>
+    <div class="modal-caixa__acoes">
+      <button class="botao botao--fantasma" id="btn-confirmar-nao">Cancelar</button>
+      <button class="botao botao--primario" id="btn-confirmar-sim">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- MODAL: ESCOLHA DE SABORES DO COMBO ---------- -->
+<div class="modal-fundo" id="modal-combo" hidden>
+  <div class="modal-caixa modal-caixa--combo">
+    <h3 id="modal-combo-titulo">Montar combo</h3>
+    <p class="modal-caixa__total" id="modal-combo-preco"></p>
+    <div id="modal-combo-corpo"></div>
+    <div class="modal-caixa__acoes">
+      <button class="botao botao--fantasma" id="btn-cancelar-combo">Cancelar</button>
+      <button class="botao botao--primario" id="btn-confirmar-combo">Adicionar à comanda</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- Comprovante não-fiscal mantido internamente para uso futuro. -->
+<div id="comprovante-impressao"></div>
+
+<script src="app.js?v=20260922"></script>
+<script src="operacao.js?v=20260922-codigos"></script>
+<script src="codigos.js?v=20260922"></script>
+</body>
+</html>

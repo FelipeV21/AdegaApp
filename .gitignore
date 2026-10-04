@@ -1,0 +1,26 @@
+# Dados locais e backups
+www/data/*.sqlite
+www/data/*.sqlite-*
+*.sqlite
+*.sqlite-*
+*.bak
+*.zip
+
+# Arquivos temporarios do aplicativo
+webcache/
+debug.log
+*.log
+
+# Runtime do PHP Desktop (baixado separadamente)
+php/
+locales/
+*.dll
+*.pak
+*.bin
+phpdesktop-chrome.exe
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
