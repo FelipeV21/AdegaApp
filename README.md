@@ -21,7 +21,7 @@ Sistema local de vendas, caixa e controle de estoque para adega. O projeto usa P
 AdegaApp/
 ├── icone.ico
 ├── settings.json
-└── www/
+└── app/
     ├── api/
     ├── app.js
     ├── codigos.js
@@ -34,14 +34,14 @@ AdegaApp/
     └── style.css
 ```
 
-O banco `www/data/adega.sqlite` é criado automaticamente na primeira execução. Ele não faz parte do repositório para impedir a publicação de estoque, vendas e outros dados reais.
+O banco `app/data/adega.sqlite` é criado automaticamente na primeira execução. Ele não faz parte do repositório para impedir a publicação de estoque, vendas e outros dados reais.
 
 ## Executar com PHP
 
 É necessário ter PHP 8 ou mais recente com as extensões PDO e SQLite habilitadas.
 
 ```bash
-cd www
+cd app
 php -S localhost:8000
 ```
 
@@ -50,7 +50,7 @@ Depois, abra `http://localhost:8000` no navegador.
 ## Executar como aplicativo no Windows
 
 1. Baixe uma distribuição compatível do PHP Desktop Chrome.
-2. Copie a pasta `www`, o arquivo `settings.json` e o `icone.ico` deste repositório para a pasta do PHP Desktop.
+2. Copie a pasta `app`, o arquivo `settings.json` e o `icone.ico` deste repositório para a pasta do PHP Desktop.
 3. Coloque uma versão compatível do PHP na pasta `php` do runtime.
 4. Abra `phpdesktop-chrome.exe`.
 

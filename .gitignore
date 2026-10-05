@@ -1,6 +1,6 @@
 # Dados locais e backups
-www/data/*.sqlite
-www/data/*.sqlite-*
+app/data/*.sqlite
+app/data/*.sqlite-*
 *.sqlite
 *.sqlite-*
 *.bak
